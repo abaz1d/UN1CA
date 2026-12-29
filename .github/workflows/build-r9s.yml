@@ -48,8 +48,14 @@ jobs:
           DEBIAN_FRONTEND=noninteractive sudo apt install -yq \
             attr ccache clang ffmpeg libbrotli-dev libbz2-dev \
             libgtest-dev libprotobuf-dev libunwind-dev libpcre2-dev \
-            libzstd-dev linux-modules-extra-$(uname -r) lld protobuf-compiler webp
-          sudo modprobe erofs f2fs
+            libzstd-dev lld protobuf-compiler webp
+          if ! sudo modprobe erofs f2fs; then
+            DEBIAN_FRONTEND=noninteractive sudo apt install -yq "linux-modules-extra-$(uname -r)" || \
+              DEBIAN_FRONTEND=noninteractive sudo apt install -yq linux-modules-extra-azure || true
+            sudo modprobe erofs f2fs || true
+          fi
+          echo "=== Kernel filesystems (erofs/f2fs) ==="
+          grep -E "erofs|f2fs" /proc/filesystems || echo "Warning: erofs/f2fs not listed in /proc/filesystems"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
